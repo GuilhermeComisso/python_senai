@@ -1,83 +1,90 @@
-import mod_inputs
 import mod_msg
+import mod_inputs
+import mod_finaliza
+import mod_aux
 
-def receber_opcao():
+def recebe_opcao():
     while True:
-        mod_msg.msg_calcula_frete()
-        opcao = mod_inputs.recebe_int("Digite a opcao desejada: ")
-        if opcao in(0,1,2,3,4,5):
+        mod_msg.msg_ct_aeroporto()
+        opcao = mod_inputs.recebe_int("Digite uma opção: ")
+        if opcao in(0, 1, 2, 3, 4, 5):
             break
         else:
-            print("Opção invalida!!\n")
+            print("Opção inválida!\n")
     return opcao
 
 def escolhe_aeroporto(opcao):
     aeroporto = ["CONGONHAS/SP", "GUARULHOS/SP", "CAMPO DE MARTE/SP", "PINTO MARTINS/CE", "EDUARDO GOMES/AM"]
     return aeroporto[opcao-1]
 
-
 def escolhe_distancia(opcao):
-    distancia = [102, 112, 98, 2922, 6294,]
+    distancia = [102, 112, 98, 2922, 6294]
     return distancia[opcao-1]
+
+def escolhe_embalagem():
+    while True:
+        mod_msg.msg_ct_embalagem()
+        tipo = mod_inputs.recebe_int("Digite um tipo de caixa: ")
+        if tipo in(0, 1, 2):
+            break
+        else:
+            print("Opção inválida \n")
+    return tipo
+
+def tipo_emb(tipo_embalagem):
+    match tipo_embalagem:
+        case 1:
+            embalagem = "Caixa de Papelão"
+        case 2:
+            embalagem = "Caixa Container"
+    return embalagem
+
+def calcula_frete(distancia, tipo_embalagem):
+
+    y = mod_inputs.recebe_float("Digite a altura em MTS: ")
+    x = mod_inputs.recebe_float("Digite a largura em MTS: ")
+    z = mod_inputs.recebe_float("Digite a profundidade em MTS: ")
+    w = mod_inputs.recebe_float("Digite o peso em KG: ")
+    
+    match tipo_embalagem:
+        case 1:
+            # Fator Calculo caixa de papelão
+            f = 0.015
+        case 2: 
+            # Fator Calculo container
+            f = 0.026
+    
+    cubagem = y * x * z * 166.67
+
+    if cubagem >= w:
+        peso_real = cubagem
+    else:
+        peso_real = w
+
+    formula = peso_real * distancia * f
+    
+    return round(formula, 2)   
 
 def main():
     start = True
     while start:
-        opcao = receber_opcao()
+
+        mod_aux.limpar_tela()
+
+        opcao = recebe_opcao()
+
         if opcao != 0:
             aeroporto = escolhe_aeroporto(opcao)
             distancia = escolhe_distancia(opcao)
-            print("O aeroporto é", aeroporto)
-            print("A distância é", distancia, "km" )
+            tipo_embalagem = escolhe_embalagem()
+            embalagem = tipo_emb(tipo_embalagem)
+            valor_frete = calcula_frete(distancia, tipo_embalagem)
 
-        else:    
+            mod_msg.msg_frete_final(aeroporto, distancia, embalagem, valor_frete)
+
+            start = mod_finaliza.finaliza_programa()
+        else:
             break
-
-def escolhe_embalagem():
-    while True:
-        print("\n--- Tipo de Embalagem ---")
-        print("1 - Caixa de Papelão")
-        print("2 - Caixa Container")
-        tipo = mod_inputs.recebe_int("Escolha a embalagem: ")
-        if tipo in (1, 2):
-            return tipo
-        print("Opção de embalagem inválida!!\n")
-
-def calcular_frete(distancia):
-    tipo = escolhe_embalagem()
-
-    if tipo == 1:
-        unidade = "metros (m)"
-        fator = 0.26
-    else:
-        unidade = "centímetros (cm)"
-        fator = 0.37
-
-    # Observação: se o seu mod_inputs tiver uma função para decimal (ex: recebe_float),
-    # use-a no lugar de float(input(...)) para manter o padrão do seu projeto.
-
-    y = mod_inputs.recebe_float(f"Digite a Comprimento em {unidade}: ")
-    x = mod_inputs.recebe_float(f"Digite a Largura em {unidade}: ")
-    z = mod_inputs.recebe_float(f"Digite a Profundidade em {unidade}: ")
-    w = mod_inputs.recebe_float("Digite o Peso em Kg: ")
-   
-    custo = ((y * x * z * w) * (1 + fator)) * (1 + (distancia * 9.8))
-    return custo
-
-def main():
-    while True:
-        opcao = receber_opcao()
-        if opcao == 0:
-            break
-
-        aeroporto = escolhe_aeroporto(opcao)
-        distancia = escolhe_distancia(opcao)
-        valor_frete = calcular_frete(distancia)
-
-        print(f"\nAeroporto de destino: {aeroporto}")
-        print(f"Distância: {distancia} km")
-        print(f"Custo total do frete: R$ {valor_frete:,.2f}\n")
-        break
 
 if __name__ == "__main__":
     main()
