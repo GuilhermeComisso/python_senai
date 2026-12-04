@@ -30,6 +30,9 @@ janela = ctk.CTk()
 # Definindo as dimensões da janelaem pixels
 janela.geometry("400x550") # 400=largura | 400=altura
 
+# bloqueia a maximização da janela
+janela.resizable(False,False)
+
 # Definindo um titulo para a janela
 janela.title("Login do Sistema")
 
