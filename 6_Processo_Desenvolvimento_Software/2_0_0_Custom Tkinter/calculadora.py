@@ -197,13 +197,13 @@ down_frame.pack(fill="x", padx=20, pady=(12, 0))
 
 btn_menu = ctk.CTkButton(
     down_frame,
-    text="← Menu Principal",
+    text="← Retornar Menu Principal",
     width=120,
     height=28,
     font=("Roboto", 12, "bold"),
-    fg_color="#1EFF00",
-    hover_color="#129B00",
-    text_color="#000000",
+    fg_color="#FF0000",
+    hover_color="#CD0000",
+    text_color="#FFFFFF",
     command=voltar_menu_principal,
 )
 btn_menu.pack(anchor="w")
